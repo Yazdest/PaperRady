@@ -48,16 +48,33 @@ DOI_RE = re.compile(r"10\.\d{4,9}/[^\s]+", re.I)
 ARXIV_URL_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/([\w.\-/]+?)(?:\.pdf)?(?:\s|$)", re.I)
 ARXIV_ID_RE = re.compile(r"^(?:arxiv:)?(\d{4}\.\d{4,5}(?:v\d+)?)$", re.I)
 
-HELP = (
-    "سلام! من مقالات open access و کتاب‌های دامنه عمومی رو برات پیدا می‌کنم.\n\n"
-    "• DOI بفرست (مثلا 10.1038/nature14539) ← PDF قانونی مقاله\n"
-    "• لینک یا شناسه arXiv بفرست ← PDF\n"
-    "• هر متن دیگه‌ای ← جستجوی مقالات\n"
-    "• /book عنوان یا نویسنده ← کتاب‌های Gutenberg و Internet Archive\n"
-    "• /status ← وضعیت فرصت‌ها و اشتراک\n"
-    "• /buy ← خرید اشتراک\n\n"
-    f"جستجو رایگانه؛ فقط هر فایلِ دریافت‌شده یک فرصت حساب می‌شه. {FREE_CREDITS} فرصت رایگان داری."
-)
+_HELP_LINES = [
+    "سلام! 👋",
+    "من مقاله‌های open access و کتاب‌های دامنه عمومی رو برات پیدا می‌کنم.",
+    "",
+    "📄 مقاله با DOI",
+    "کد DOI رو بفرست تا PDF قانونی‌اش رو بگیری.",
+    "مثال: 10.1038/nature14539",
+    "",
+    "📑 مقاله از arXiv",
+    "لینک یا شناسه‌ی arXiv رو بفرست تا PDF بگیری.",
+    "",
+    "🔎 جستجوی مقاله",
+    "هر متن دیگه‌ای بفرستی (عنوان، موضوع، نویسنده)، مقاله‌های مرتبط رو پیدا می‌کنم.",
+    "",
+    "📚 کتاب",
+    "عنوان یا نویسنده رو بعد از دستور کتاب بنویس.",
+    "مثال: /book pride and prejudice",
+    "",
+    "⚙️ دستورها",
+    "وضعیت فرصت‌ها و اشتراک: /status",
+    "خرید اشتراک: /buy",
+    "",
+    f"🎁 جستجو رایگانه؛ فقط هر فایلِ دریافت‌شده یک فرصت حساب می‌شه. {FREE_CREDITS} فرصت رایگان داری.",
+]
+# U+200F (RLM) at the start of every line forces right-to-left layout even when
+# a line begins with Latin text, so nothing flips to the left.
+HELP = "\n".join(("\u200f" + ln) if ln else "" for ln in _HELP_LINES)
 
 # ---------- database (encrypted file committed to this repo) ----------
 DB = {"users": {}}
