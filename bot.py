@@ -9,6 +9,7 @@ Open Library / Internet Archive (public-access items only).
 """
 import base64
 import hashlib
+import html
 import json
 import os
 import random
@@ -166,9 +167,9 @@ def status_text(uid):
 
 
 # ---------- Telegram helpers ----------
-def tg(method, timeout=40, **params):
+def tg(method, http_timeout=40, **params):
     try:
-        r = requests.post(f"{API}/{method}", json=params, timeout=timeout)
+        r = requests.post(f"{API}/{method}", json=params, timeout=http_timeout)
         return r.json()
     except (requests.RequestException, ValueError):
         return {"ok": False}
@@ -215,8 +216,14 @@ def show_payment(chat):
 
 
 def show_card(chat):
-    send(chat, f"اشتراک {PLAN_DAYS} روزه: {PRICE}\n\nمبلغ را به این کارت واریز کن:\n{CARD_INFO}\n\n"
-               "بعد از پرداخت، عکس رسید را همین‌جا بفرست تا بعد از تأیید فعال شود.")
+    info = html.escape(CARD_INFO)
+    # long digit runs (card number) go in <code> so a tap copies them
+    info = re.sub(r"\d{12,19}", lambda m: f"<code>{m.group(0)}</code>", info)
+    text = (f"اشتراک {PLAN_DAYS} روزه: {html.escape(PRICE)}\n\n"
+            f"مبلغ را به این کارت واریز کن:\n{info}\n\n"
+            "بعد از پرداخت، عکس رسید را همین‌جا بفرست تا بعد از تأیید فعال شود.")
+    tg("sendMessage", chat_id=chat, text=text, parse_mode="HTML",
+       disable_web_page_preview=True)
 
 
 # ---------- crypto: auto-detected by unique amount ----------
@@ -772,7 +779,7 @@ def main():
         params = {"timeout": wait, "allowed_updates": ["message", "callback_query"]}
         if offset is not None:
             params["offset"] = offset
-        r = tg("getUpdates", timeout=wait + 15, **params)
+        r = tg("getUpdates", http_timeout=wait + 15, **params)
         if not r.get("ok"):
             time.sleep(3)
             continue
@@ -800,7 +807,7 @@ def main():
         check_crypto()
         save_db()
     if offset is not None:
-        tg("getUpdates", offset=offset, timeout=1)
+        tg("getUpdates", offset=offset, http_timeout=10, timeout=0)
     save_db()
 
 
