@@ -1,0 +1,43 @@
+name: telegram-bot
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+# Only one run at a time (the database is a single file); the next run waits.
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # lets the bot commit its encrypted database
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          git config user.name "papers-bot"
+          git config user.email "papers-bot@users.noreply.github.com"
+      - run: python bot.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_ID: ${{ secrets.ADMIN_ID }}
+          DB_KEY: ${{ secrets.DB_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          CARD_INFO: ${{ secrets.CARD_INFO }}
+          PLAN_PRICE: ${{ secrets.PLAN_PRICE }}
+          WALLET_TRX: ${{ secrets.WALLET_TRX }}
+          WALLET_ETH: ${{ secrets.WALLET_ETH }}
+          WALLET_TON: ${{ secrets.WALLET_TON }}
+          PLAN_USDT: ${{ secrets.PLAN_USDT }}
+          TRONGRID_KEY: ${{ secrets.TRONGRID_KEY }}
+          TONCENTER_KEY: ${{ secrets.TONCENTER_KEY }}
+          RUN_SECONDS: "280"
